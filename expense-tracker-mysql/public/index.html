@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Expense Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;600&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg: #f0ede8;
+      --surface: #faf9f7;
+      --border: #e2ddd6;
+      --accent: #c0392b;
+      --accent-light: #fdf0ef;
+      --text: #1a1714;
+      --muted: #7a736b;
+      --green: #27ae60;
+      --shadow: 0 2px 16px rgba(0,0,0,0.07);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 40px 20px;
+      min-height: 100vh;
+    }
+
+    .container { max-width: 860px; margin: auto; }
+
+    header {
+      text-align: center;
+      margin-bottom: 36px;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 2.6rem;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+
+    header p {
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 32px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.25rem;
+      margin-bottom: 20px;
+      color: var(--text);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr auto;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: white;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.95rem;
+      color: var(--text);
+      transition: border-color 0.2s;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    button {
+      padding: 10px 22px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active { transform: scale(0.97); }
+
+    .btn-add {
+      background: var(--accent);
+      color: white;
+      white-space: nowrap;
+    }
+
+    .btn-summary {
+      background: var(--text);
+      color: white;
+    }
+
+    button:hover { opacity: 0.88; }
+
+    .toast {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: var(--text);
+      color: white;
+      padding: 12px 20px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: all 0.3s;
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .toast.error { background: var(--accent); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+
+    table { width: 100%; border-collapse: collapse; }
+
+    thead th {
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--muted);
+      padding: 0 12px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid var(--border);
+      transition: background 0.15s;
+    }
+
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: var(--accent-light); }
+
+    tbody td {
+      padding: 13px 12px;
+      font-size: 0.95rem;
+    }
+
+    .amount-cell {
+      font-weight: 600;
+      color: var(--accent);
+    }
+
+    .cat-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .del-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 4px 10px;
+      font-size: 0.78rem;
+      border-radius: 6px;
+    }
+
+    .del-btn:hover {
+      background: var(--accent);
+      color: white;
+      border-color: var(--accent);
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      color: var(--muted);
+      padding: 40px;
+      font-size: 0.95rem;
+    }
+
+    /* Summary */
+    .summary-bar {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    #summaryOutput { margin-top: 20px; }
+
+    .stat-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat-value {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.7rem;
+      color: var(--accent);
+    }
+
+    .cat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.93rem;
+    }
+
+    .cat-row:last-child { border-bottom: none; }
+
+    .cat-bar-wrap {
+      flex: 1;
+      margin: 0 16px;
+      background: var(--bg);
+      border-radius: 4px;
+      height: 6px;
+      overflow: hidden;
+    }
+
+    .cat-bar {
+      height: 100%;
+      background: var(--accent);
+      border-radius: 4px;
+      transition: width 0.6s ease;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 2px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-left: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 640px) {
+      .form-row { grid-template-columns: 1fr 1fr; }
+      .form-row .btn-add { grid-column: span 2; }
+    }
+  </style>
+</head>
+
+<body>
+<div id="toast" class="toast"></div>
+
+<div class="container">
+
+  <header>
+    <h1>Expense Tracker</h1>
+    <p>All data stored in MySQL — persists across sessions.</p>
+  </header>
+
+  <!-- Add Expense -->
+  <div class="card">
+    <h2>Add Expense</h2>
+    <div class="form-row">
+      <div class="field">
+        <label>Amount (₱)</label>
+        <input id="amount" type="number" placeholder="0.00" min="0" step="0.01" />
+      </div>
+      <div class="field">
+        <label>Category</label>
+        <select id="category">
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Utilities</option>
+          <option>Entertainment</option>
+          <option>Others</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>Date</label>
+        <input id="date" type="date" />
+      </div>
+      <div class="field">
+        <label>&nbsp;</label>
+        <button class="btn-add" onclick="addExpense()">+ Add</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Records -->
+  <div class="card">
+    <h2>Expense Records</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Amount</th>
+            <th>Category</th>
+            <th>Date</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody id="expenseTable">
+          <tr><td colspan="4" class="empty-state">Loading…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Summary -->
+  <div class="card">
+    <h2>Summary &amp; Insights</h2>
+    <div class="summary-bar">
+      <button class="btn-summary" onclick="showSummary()">Generate Summary</button>
+    </div>
+    <div id="summaryOutput"></div>
+  </div>
+
+</div>
+
+<script>
+  const API = ""; // same-origin (served by Express)
+
+  // ── Toast ──────────────────────────────────────────────────────────────────
+  function toast(msg, isError = false) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.className = "toast show" + (isError ? " error" : "");
+    setTimeout(() => (el.className = "toast"), 2800);
+  }
+
+  // ── Load & Display ─────────────────────────────────────────────────────────
+  async function loadExpenses() {
+    try {
+      const res = await fetch(`${API}/api/expenses`);
+      const data = await res.json();
+      renderTable(data);
+    } catch {
+      toast("Could not connect to server", true);
+    }
+  }
+
+  function renderTable(expenses) {
+    const tbody = document.getElementById("expenseTable");
+    if (!expenses.length) {
+      tbody.innerHTML = `<tr><td colspan="4" class="empty-state">No expenses yet — add one above!</td></tr>`;
+      return;
+    }
+    tbody.innerHTML = expenses.map(e => `
+      <tr>
+        <td class="amount-cell">₱${parseFloat(e.amount).toLocaleString("en-PH", { minimumFractionDigits: 2 })}</td>
+        <td><span class="cat-badge">${e.category}</span></td>
+        <td>${formatDate(e.date)}</td>
+        <td><button class="del-btn" onclick="deleteExpense(${e.id})">Remove</button></td>
+      </tr>
+    `).join("");
+  }
+
+  function formatDate(raw) {
+    const d = new Date(raw);
+    return d.toLocaleDateString("en-PH", { year: "numeric", month: "short", day: "numeric" });
+  }
+
+  // ── Add ────────────────────────────────────────────────────────────────────
+  async function addExpense() {
+    const amount = parseFloat(document.getElementById("amount").value);
+    const category = document.getElementById("category").value;
+    const date = document.getElementById("date").value;
+
+    if (!amount || !date) { toast("Please fill in amount and date", true); return; }
+
+    try {
+      const res = await fetch(`${API}/api/expenses`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ amount, category, date }),
+      });
+      if (!res.ok) throw new Error();
+      toast("Expense added!");
+      document.getElementById("amount").value = "";
+      document.getElementById("date").value = "";
+      loadExpenses();
+    } catch {
+      toast("Failed to add expense", true);
+    }
+  }
+
+  // ── Delete ─────────────────────────────────────────────────────────────────
+  async function deleteExpense(id) {
+    if (!confirm("Remove this expense?")) return;
+    try {
+      await fetch(`${API}/api/expenses/${id}`, { method: "DELETE" });
+      toast("Expense removed");
+      loadExpenses();
+    } catch {
+      toast("Failed to delete", true);
+    }
+  }
+
+  // ── Summary ────────────────────────────────────────────────────────────────
+  async function showSummary() {
+    const out = document.getElementById("summaryOutput");
+    out.innerHTML = `Fetching… <span class="spinner"></span>`;
+    try {
+      const res = await fetch(`${API}/api/expenses/summary`);
+      const { totals, grand_total } = await res.json();
+
+      if (!totals.length) { out.innerHTML = "<p style='color:var(--muted)'>No expenses recorded yet.</p>"; return; }
+
+      const max = totals[0].total;
+
+      out.innerHTML = `
+        <div class="stat-card">
+          <div class="stat-label">Total Spending</div>
+          <div class="stat-value">₱${parseFloat(grand_total).toLocaleString("en-PH", { minimumFractionDigits: 2 })}</div>
+        </div>
+        <div style="margin-top:16px; font-size:0.78rem; font-weight:600; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin-bottom:10px;">By Category</div>
+        ${totals.map(row => `
+          <div class="cat-row">
+            <span style="min-width:110px">${row.category}</span>
+            <div class="cat-bar-wrap">
+              <div class="cat-bar" style="width:${(row.total / max * 100).toFixed(1)}%"></div>
+            </div>
+            <span style="font-weight:600; color:var(--accent)">₱${parseFloat(row.total).toLocaleString("en-PH", { minimumFractionDigits: 2 })}</span>
+          </div>
+        `).join("")}
+        <p style="margin-top:16px; font-size:0.88rem; color:var(--muted)">
+          🏆 Highest spending: <strong>${totals[0].category}</strong>
+        </p>
+      `;
+    } catch {
+      out.innerHTML = "<p style='color:var(--accent)'>Could not load summary.</p>";
+    }
+  }
+
+  // ── Init ───────────────────────────────────────────────────────────────────
+  document.getElementById("date").valueAsDate = new Date();
+  loadExpenses();
+</script>
+</body>
+</html>

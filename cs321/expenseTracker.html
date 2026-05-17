@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Expense Tracker</title>
+
+<style>
+
+body{
+    font-family: Arial, sans-serif;
+    background:#f4f6f9;
+    margin:0;
+    padding:30px;
+}
+
+.container{
+    max-width:900px;
+    margin:auto;
+}
+
+.card{
+    background:white;
+    padding:20px;
+    border-radius:12px;
+    margin-bottom:20px;
+    box-shadow:0 2px 10px rgba(0,0,0,.1);
+}
+
+h1{
+    text-align:center;
+}
+
+input,select{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    margin-bottom:15px;
+    border:1px solid #ccc;
+    border-radius:6px;
+}
+
+button{
+    padding:10px 20px;
+    border:none;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+.addBtn{
+    background:#4CAF50;
+    color:white;
+}
+
+.summaryBtn{
+    background:#2196F3;
+    color:white;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th,td{
+    border-bottom:1px solid #ddd;
+    padding:10px;
+}
+
+.summary{
+    line-height:2;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>Expense Tracker</h1>
+
+<div class="card">
+
+<h2>Add Expense</h2>
+
+<input
+id="amount"
+type="number"
+placeholder="Enter amount"
+>
+
+<select id="category">
+
+<option>Food</option>
+<option>Transport</option>
+<option>Utilities</option>
+<option>Entertainment</option>
+<option>Others</option>
+
+</select>
+
+<input
+id="date"
+type="date"
+>
+
+<button
+class="addBtn"
+onclick="addExpense()"
+>
+Add Expense
+</button>
+
+</div>
+
+
+<div class="card">
+
+<h2>Expense Records</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>Amount</th>
+<th>Category</th>
+<th>Date</th>
+</tr>
+</thead>
+
+<tbody id="expenseTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+
+<div class="card">
+
+<h2>Summary & Insights</h2>
+
+<button
+class="summaryBtn"
+onclick="showSummary()"
+>
+Generate Summary
+</button>
+
+<div
+id="output"
+class="summary"
+>
+
+No data yet
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+let expenses=[];
+
+
+function addExpense(){
+
+let amount=
+parseFloat(
+document.getElementById(
+"amount"
+).value
+);
+
+let category=
+document.getElementById(
+"category"
+).value;
+
+let date=
+document.getElementById(
+"date"
+).value;
+
+
+if(
+!amount ||
+!date
+){
+
+alert(
+"Please fill all fields"
+);
+
+return;
+}
+
+
+let expense={
+
+amount:amount,
+category:category,
+date:date
+
+};
+
+
+expenses.push(expense);
+
+
+displayExpenses();
+
+
+document.getElementById(
+"amount"
+).value="";
+
+document.getElementById(
+"date"
+).value="";
+
+}
+
+
+
+function displayExpenses(){
+
+let table=
+document.getElementById(
+"expenseTable"
+);
+
+table.innerHTML="";
+
+
+for(
+let expense
+of expenses
+){
+
+table.innerHTML+=`
+
+<tr>
+
+<td>
+₱${expense.amount}
+</td>
+
+<td>
+${expense.category}
+</td>
+
+<td>
+${expense.date}
+</td>
+
+</tr>
+
+`;
+
+}
+
+}
+
+
+
+function showSummary(){
+
+if(
+expenses.length===0
+){
+
+document.getElementById(
+"output"
+).innerHTML=
+"No expenses recorded";
+
+return;
+
+}
+
+
+let total=0;
+
+let categories={};
+
+
+for(
+let expense
+of expenses
+){
+
+total+=
+expense.amount;
+
+
+if(
+categories[
+expense.category
+]
+){
+
+categories[
+expense.category
+]
++=expense.amount;
+
+}
+
+else{
+
+categories[
+expense.category
+]
+=
+expense.amount;
+
+}
+
+}
+
+
+let highest=
+
+Object.keys(
+categories
+)
+
+.reduce(
+
+(a,b)=>
+
+categories[a]
+>
+
+categories[b]
+
+?
+
+a:b
+
+);
+
+
+let text=`
+
+<b>Total Spending:</b>
+₱${total}
+
+<br><br>
+
+<b>Category Totals:</b>
+<br>
+
+`;
+
+
+for(
+let cat
+in categories
+){
+
+text+=
+
+`${cat}
+:
+₱${categories[cat]}
+<br>`;
+
+}
+
+
+text+=`
+
+<br>
+
+<b>Highest Spending Category:</b>
+
+${highest}
+
+`;
+
+
+document
+.getElementById(
+"output"
+)
+
+.innerHTML=
+text;
+
+}
+
+</script>
+
+</body>
+</html>
